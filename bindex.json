@@ -1,19 +1,19 @@
 {
   "$schema": "https://raw.githubusercontent.com/machanism-org/bindex-core/refs/heads/main/src/main/resources/schema/bindex-schema-v2.json",
-  "id": "org.machanism.machai:ghostwriter-py:1.4.3",
+  "id": "org.machanism.machai:ghostwriter-py:1.5.0",
   "name": "org.machanism.machai:ghostwriter-py",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "location": {
-    "repositoryType": "PyPI",
-    "repositoryUrl": "https://pypi.org/project/mgw/",
+    "repositoryType": "Maven",
+    "repositoryUrl": "https://repo1.maven.org/maven2/",
     "coordinates": {
       "group": "org.machanism.machai",
       "artifactId": "ghostwriter-py",
-      "version": "1.4.3",
-      "extension": "whl"
+      "version": "1.5.0",
+      "extension": "jar"
     }
   },
-  "description": "Machai Ghostwriter Python wrapper and command-line package, distributed on PyPI as mgw and built alongside the Maven artifact org.machanism.machai:ghostwriter-py:1.4.3. It bundles the Ghostwriter Java runtime JAR and provides a lazy JPype bridge, so Python applications and command-line users can invoke Ghostwriter without manually assembling a classpath. The public gw function forwards Ghostwriter CLI arguments; gdp scans a project for guidance tags and returns its report as a Python list; adw executes a named Act or Act expression and returns processor results as a Python list. The wrapper requires Python 3.10 or newer in practice, despite the package's declared Python >=3.9 metadata, because it evaluates PEP 604 union annotations at import time. JVM startup requires JAVA_HOME pointing to a valid JDK and JPype-compatible JVM. gdp and adw can optionally resolve extra local JAR paths or Maven coordinates through jgo. Java-side provider and model configuration is supplied using Ghostwriter's supported properties configuration or environment settings.",
+  "description": "Machai Ghostwriter Python wrapper and command-line package, distributed on PyPI as mgw and built alongside the Maven project org.machanism.machai:ghostwriter-py:1.5.0. It bundles the Ghostwriter Java runtime JAR and provides a lazy JPype bridge, so Python applications and command-line users can invoke Ghostwriter without manually assembling a classpath. The public gw function forwards Ghostwriter CLI arguments; gdp scans a project for guidance tags and returns its report as a Python list; adw executes a named Act or Act expression and returns processor results as a Python list. The wrapper requires Python 3.10 or newer in practice, despite the package's declared Python >=3.9 metadata, because it evaluates PEP 604 union annotations at import time. JVM startup requires JAVA_HOME pointing to an existing JDK directory and a JPype-compatible JVM. gdp and adw can optionally resolve extra local JAR paths or Maven coordinates through jgo. Java-side provider and model configuration is supplied using Ghostwriter's supported properties configuration or environment settings.",
   "authors": [
     {
       "name": "Viktor Tovstyi",
@@ -120,23 +120,24 @@
         "Install the PyPI package with python -m pip install mgw; this installs the jpype1 and jgo Python dependencies.",
         "Run mgw --help or python -m mgw --help to invoke the bundled Ghostwriter CLI."
       ],
-      "snippet": "set \"JAVA_HOME=C:\\Program Files\\Java\\jdk-17\"\nset \"PATH=%JAVA_HOME%\\bin;%PATH%\npython -m pip install mgw\nmgw --help",
+      "snippet": "set \"JAVA_HOME=C:\\Program Files\\Java\\jdk-17\"\nset \"PATH=%JAVA_HOME%\\bin;%PATH%\"\npython -m pip install mgw==1.5.0\nmgw --help\npython -m mgw --help",
       "description": "Practical Windows Command Prompt installation and invocation. JAVA_HOME must point to an existing JDK, not merely be omitted in favor of a system Java installation. For project processing, additionally configure the Ghostwriter provider/model and credentials in the supported properties configuration or environment settings."
     },
     {
       "name": "Build and locally install from the repository",
       "steps": [
         "Install Maven, a compatible JDK, Python 3.10 or newer, and the Python build frontend.",
-        "From the repository root, run mvn clean package -Prelease to assemble the Java runtime and Python distributions.",
+        "From the repository root, run mvn clean package -Pbuild to assemble the Java runtime and Python distributions.",
         "Install the built Python package from src/main/python and configure JAVA_HOME before invoking it."
       ],
-      "snippet": "python -m pip install --upgrade build\nmvn clean package -Prelease\npython -m pip install .\\src\\main\\python\nmgw --help",
-      "description": "Builds the Java runtime bundled in the Python distribution and installs the local package on Windows Command Prompt. The Maven release profile assembles src/main/python/mgw/jars/ghostwriter.jar and invokes the Python build frontend."
+      "snippet": "set \"JAVA_HOME=C:\\Program Files\\Java\\jdk-17\"\nset \"PATH=%JAVA_HOME%\\bin;%PATH%\"\npython -m pip install --upgrade build\ncall mvn clean package -Pbuild\npython -m pip install .\\src\\main\\python\nmgw --help",
+      "description": "Builds the Java runtime bundled in the Python distribution and installs the local package on Windows Command Prompt. The Maven build profile assembles src/main/python/mgw/jars/ghostwriter.jar and invokes the Python build frontend. Point JAVA_HOME to the actual JDK directory before running."
     }
   ],
   "dependencies": [
     "jpype1:>=1.4.0",
     "jgo:>=1.0.0",
-    "org.machanism.machai:ghostwriter:1.4.3"
+    "org.machanism.machai:ghostwriter:1.5.0",
+    "org.slf4j:slf4j-api:2.0.17"
   ]
 }
