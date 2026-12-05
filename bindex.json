@@ -4,8 +4,8 @@
   "name": "org.machanism.machai:ghostwriter-py",
   "version": "1.5.0",
   "location": {
-    "repositoryType": "Maven",
-    "repositoryUrl": "https://repo1.maven.org/maven2/",
+    "repositoryType": "Git",
+    "repositoryUrl": "https://github.com/machanism-org/ghostwriter-py",
     "coordinates": {
       "group": "org.machanism.machai",
       "artifactId": "ghostwriter-py",
@@ -13,11 +13,12 @@
       "extension": "jar"
     }
   },
-  "description": "Machai Ghostwriter Python wrapper and command-line package, distributed on PyPI as mgw and built alongside the Maven project org.machanism.machai:ghostwriter-py:1.5.0. It bundles the Ghostwriter Java runtime JAR and provides a lazy JPype bridge, so Python applications and command-line users can invoke Ghostwriter without manually assembling a classpath. The public gw function forwards Ghostwriter CLI arguments; gdp scans a project for guidance tags and returns its report as a Python list; adw executes a named Act or Act expression and returns processor results as a Python list. The wrapper requires Python 3.10 or newer in practice, despite the package's declared Python >=3.9 metadata, because it evaluates PEP 604 union annotations at import time. JVM startup requires JAVA_HOME pointing to an existing JDK directory and a JPype-compatible JVM. gdp and adw can optionally resolve extra local JAR paths or Maven coordinates through jgo. Java-side provider and model configuration is supplied using Ghostwriter's supported properties configuration or environment settings.",
+  "description": "Machai Ghostwriter Python API and command-line wrapper, packaged for PyPI as mgw 1.5.0 and built by the Maven project org.machanism.machai:ghostwriter-py:1.5.0. The source repository is the indexed location; Maven coordinates identify the build, not a verified Maven Central publication (the effective POM sets skipPublishing=true). Hatchling distributes the bundled mgw/jars/ghostwriter.jar in the wheel. The public package lazily loads its JPype bridge: importing mgw does not start a JVM. mgw.gw forwards CLI arguments unchanged to org.machanism.machai.gw.processor.Ghostwriter.main; mgw.gdp synchronously scans project documents for guidance tags using GuidanceProcessor; mgw.adw synchronously executes named Acts or Act expressions using ActProcessor. Guidance and Act operations return explicitly converted Python list containers and can modify project files. Configurable model selection, properties files, instructions, exclusions, recursion, concurrency, timeouts and Act locations support AI-assisted code and documentation maintenance and unattended developer workflows. Optional local JARs or Maven coordinates are resolved using jgo before processor startup; local library paths are relative to the Python process working directory, not project_dir. Requires Python 3.10+ in practice because runtime union annotations are not postponed, despite declared Python >=3.9 metadata. The Maven build targets Java 17. Initial JVM startup requires an existing JAVA_HOME directory and a JPype-compatible JVM library. A running JVM is reused and cannot be restarted after shutdown in the same process; if another library starts it first, Ghostwriter must already be on its classpath. Missing/invalid JAVA_HOME or caught startup failures raise SystemExit(1); Java processor and class-loading exceptions propagate. Provider/model and credentials remain Java-side configuration concerns. No project Javadoc HTML is available and the effective POM disables Javadoc; the exported APIs are Python functions rather than project Java classes.",
   "authors": [
     {
       "name": "Viktor Tovstyi",
-      "email": "viktor.tovstyi@gmail.com"
+      "email": "viktor.tovstyi@gmail.com",
+      "website": "https://machanism.org"
     }
   ],
   "license": "Apache License, Version 2.0",
@@ -27,6 +28,8 @@
       "AI-assisted software development",
       "Developer tooling",
       "Project documentation processing",
+      "Python-Java interoperability",
+      "AI-assisted source code maintenance",
       "Guidance tag processing",
       "Workflow automation"
     ],
@@ -49,7 +52,9 @@
       "Windows, Linux, and macOS command-line usage with a supported JDK",
       "Automated guidance scanning of project files",
       "Execution of Ghostwriter Acts against a project",
-      "Bundled Java runtime invoked from Python through JPype"
+      "Bundled Java runtime invoked from Python through JPype",
+      "Non-interactive batch and CI workflow execution",
+      "Synchronous processor API calls with configurable project traversal"
     ],
     "targetEnvironment": [
       "Python",
@@ -63,10 +68,10 @@
       "name": "gw",
       "package": "mgw",
       "signature": "builtins.str mgw.gw(builtins.list[builtins.str] | None args = None)",
-      "description": "Runs the bundled org.machanism.machai.gw.processor.Ghostwriter entry point through JPype. The supplied argument list is forwarded to Java without Python-side option parsing; None forwards the current process arguments excluding the executable. It starts the JVM lazily and requires JAVA_HOME to identify an existing JDK when no JVM is already running. The return value is the Java entry point result, converted by JPype when it is a Java string.",
+      "description": "Runs the bundled org.machanism.machai.gw.processor.Ghostwriter entry point through JPype without Python-side option parsing. None forwards sys.argv[1:], whereas an empty list forwards no arguments. Lazily starts a JVM with the bundled JAR when no JVM is running. The declared return annotation is builtins.str, but the wrapper returns the Java result unchanged: Java strings are converted by JPype, and a Java void result is None. Missing or invalid JAVA_HOME and caught startup errors raise builtins.SystemExit(1); class-loading and Java command exceptions propagate.",
       "examples": [
         {
-          "snippet": "import mgw\n\nresult = mgw.gw([\"--help\"])\nprint(result)",
+          "snippet": "import builtins\nimport mgw\n\nresult = mgw.gw([\"--help\"])\nbuiltins.print(result)",
           "description": "Import the public API, ask the bundled Ghostwriter CLI to display its help, and print its result. Configure JAVA_HOME before this first call so JPype can start the JVM."
         }
       ]
@@ -78,7 +83,7 @@
       "description": "Constructs and configures the Java GuidanceProcessor, scans the selected project path synchronously, and converts its report container to a Python list. project_dir defaults to the current working directory, while path is passed to the Java scanner as a relative path or supported matcher. Optional settings provide model selection, configuration, instructions, concurrency, exclusions, non-recursive scanning, module timeout, and additional local JARs or Maven coordinates. Processing can modify matching project files; configure the Ghostwriter model/provider through supported configuration before scanning.",
       "examples": [
         {
-          "snippet": "import mgw\n\nreport = mgw.gdp(project_dir=\".\", path=\"src\", threads=2)\nfor entry in report:\n    print(entry)",
+          "snippet": "import builtins\nimport mgw\n\nreport: builtins.list[builtins.str] = mgw.gdp(project_dir=\".\", path=\"src\", threads=2)\nfor entry in report:\n    builtins.print(entry)",
           "description": "Scan the src tree of the current project for guidance tags with two processing threads and print each report item. Set JAVA_HOME and the required Ghostwriter provider/model configuration before invoking the processor."
         }
       ]
@@ -90,8 +95,8 @@
       "description": "Constructs and configures the Java ActProcessor, selects the supplied Act name or expression, scans the project path synchronously, and returns processor results as a Python list. The Java implementation handles Act loading and expression syntax. Use interactive=False for unattended execution. Optional libraries may be local JAR paths or Maven coordinates and are resolved with jgo. Configure JAVA_HOME and Ghostwriter provider/model properties before processing.",
       "examples": [
         {
-          "snippet": "import mgw\n\nresults = mgw.adw(\"my-act\", project_dir=\".\", path=\"src\", interactive=False)\nfor result in results:\n    print(result)",
-          "description": "Run an Act named my-act against the src tree of the current project in non-interactive mode, then display every result. Replace the sample Act name with an available Act and ensure its configuration and required credentials are available to Ghostwriter."
+          "snippet": "import builtins\nimport mgw\n\nresults: builtins.list[builtins.str] = mgw.adw(\"my-act\", project_dir=\".\", path=\"src\", acts_location=\"acts\", interactive=False)\nfor result in results:\n    builtins.print(result)",
+          "description": "Install mgw, configure JAVA_HOME and gw.properties with supported provider/model settings and credentials, and place an Act named my-act in the project-relative acts location using Ghostwriter's supported Act format. Run this snippet from the project root to execute the Act against src without interactive prompts and print each result. Replace the illustrative Act name with an available Act; review project changes afterward."
         }
       ]
     }
@@ -113,6 +118,17 @@
   "studs": [],
   "examples": [
     {
+      "name": "Process project guidance using the Python API",
+      "description": "Run from the project root after installing mgw and configuring JAVA_HOME. Processing can modify files; use version control and review the resulting changes. Provider-specific property names are owned by Ghostwriter, not invented by the wrapper.",
+      "steps": [
+        "Install the component with python -m pip install mgw==1.5.0 and set JAVA_HOME to a compatible JDK before the first call.",
+        "Create gw.properties in the project root with the provider/model settings supported by the bundled Ghostwriter; supply credentials through its supported configuration or environment mechanisms.",
+        "Save the snippet as process_guidance.py in the project root. It scans src with two threads, excludes target, and limits each module to ten minutes.",
+        "Run python process_guidance.py, inspect the report, and review all changed source and documentation files."
+      ],
+      "snippet": "import builtins\nimport mgw\n\nreport: builtins.list[builtins.str] = mgw.gdp(\n    project_dir=\".\",\n    path=\"src\",\n    config_file=\"gw.properties\",\n    instructions=\"Apply the guidance tags and preserve runtime substitution variables.\",\n    threads=2,\n    excludes=[\"glob:target/**\"],\n    module_thread_timeout_minutes=10,\n)\nfor entry in report:\n    builtins.print(entry)"
+    },
+    {
       "name": "Install and run the mgw command on Windows Command Prompt",
       "steps": [
         "Install Python 3.10 or newer and a supported JDK (the project targets Java 17).",
@@ -131,7 +147,7 @@
         "Install the built Python package from src/main/python and configure JAVA_HOME before invoking it."
       ],
       "snippet": "set \"JAVA_HOME=C:\\Program Files\\Java\\jdk-17\"\nset \"PATH=%JAVA_HOME%\\bin;%PATH%\"\npython -m pip install --upgrade build\ncall mvn clean package -Pbuild\npython -m pip install .\\src\\main\\python\nmgw --help",
-      "description": "Builds the Java runtime bundled in the Python distribution and installs the local package on Windows Command Prompt. The Maven build profile assembles src/main/python/mgw/jars/ghostwriter.jar and invokes the Python build frontend. Point JAVA_HOME to the actual JDK directory before running."
+      "description": "Builds the Java runtime bundled in the Python distribution and installs the local package on Windows Command Prompt. Use the build profile present in the effective POM, not the release profile mentioned in some documentation. The build profile assembles src/main/python/mgw/jars/ghostwriter.jar and invokes python -m build in src/main/python, producing distributions under src/main/python/dist. Maven must finish successfully before installation. Point JAVA_HOME to the actual JDK directory before running."
     }
   ],
   "dependencies": [
